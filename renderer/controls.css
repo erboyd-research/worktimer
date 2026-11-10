@@ -1,0 +1,48 @@
+/* Different control roles share spacing, colour and type, rather than a repeated box. */
+:root { --control-track:rgba(129,112,159,.09); --control-line:rgba(129,112,159,.24); --control-selected:rgba(255,255,255,.8); --control-hover:rgba(129,112,159,.1); }
+html[data-theme=dark] { --control-track:rgba(8,5,14,.26); --control-line:rgba(190,168,219,.22); --control-selected:#644d80; --control-hover:rgba(190,168,219,.11); }
+
+html[data-theme] .category-tabs { gap:0; padding:4px; border:1px solid var(--control-line); border-radius:15px; background:var(--control-track); }
+html[data-theme] .category-tabs button { border:0; border-radius:11px; background:transparent !important; color:var(--ink-soft); padding:10px 8px; }
+html[data-theme] .category-tabs button[aria-pressed=true] { background:var(--control-selected) !important; color:var(--ink) !important; box-shadow:0 2px 7px #170d2520; }
+html[data-theme=dark] .category-tabs button[aria-pressed=true] { color:#fff !important; }
+
+html[data-theme] .timer-modes { gap:22px; border-bottom:1px solid var(--control-line); }
+html[data-theme] .timer-modes button { flex:1; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent !important; color:var(--ink-soft); padding:10px 4px 9px; margin-bottom:-1px; }
+html[data-theme] .timer-modes button[aria-pressed=true] { border-bottom-color:var(--accent-deep); color:var(--ink); font-weight:600; }
+html[data-theme] .timer-modes button:hover:not(:disabled) { color:var(--ink); }
+
+html[data-theme] .period-tabs { flex-wrap:nowrap; gap:2px; padding:3px; border:0; border-radius:10px; background:var(--control-track); }
+html[data-theme] #timer-view .history-card .period-tabs button { border:0; border-radius:7px; padding:7px 12px; font-size:12px; background:transparent; color:var(--ink-soft); }
+html[data-theme] #timer-view .history-card .period-tabs button[aria-pressed=true] { background:var(--control-selected) !important; color:var(--ink) !important; box-shadow:0 1px 5px #170d251c; }
+html[data-theme=dark] #timer-view .history-card .period-tabs button[aria-pressed=true] { color:#fff !important; }
+
+html[data-theme] .history-summaries { border:0; border-radius:0; margin:14px 0 8px; overflow:visible; }
+html[data-theme] .history-card .history-summaries button { border:0; border-radius:0; background:transparent !important; box-shadow:none; padding:8px 14px 10px; position:relative; }
+html[data-theme] .history-card .history-summaries button:first-child { padding-left:0; }
+html[data-theme] .history-card .history-summaries button + button { border-left:1px solid var(--control-line); }
+html[data-theme] .history-card .history-summaries button[aria-pressed=true] { box-shadow:none; }
+html[data-theme] .history-card .history-summaries button[aria-pressed=true] .history-total { color:var(--accent-deep); }
+html[data-theme] .history-card .history-summaries button[aria-pressed=true] span:first-child::after { content:' ·'; color:var(--accent-deep); font-weight:700; }
+
+html[data-theme] #daily-totals { display:flex; flex-wrap:wrap; gap:2px 5px; padding:7px 0; border-block:1px solid var(--control-line); }
+html[data-theme] .history-card #daily-totals button { border:0; background:transparent; border-radius:7px; padding:7px 8px; color:var(--ink-soft); font-size:11px; }
+html[data-theme] .history-card #daily-totals button:hover { background:var(--control-hover); color:var(--ink); }
+html[data-theme] .history-card #daily-totals button[aria-pressed=true] { background:var(--control-selected); color:var(--ink); }
+
+html[data-theme] #timer-view .history-card .row-actions { gap:16px; margin-top:4px; }
+html[data-theme] #timer-view .history-card .row-actions button { border:0; border-radius:4px; padding:6px 0; background:transparent; color:var(--ink-soft); font-size:11px; min-height:28px; }
+html[data-theme] #timer-view .history-card .row-actions button:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+html[data-theme] #timer-view .history-card .row-actions .delete-action:hover,html[data-theme] #timer-view .history-card .row-actions .delete-action:focus-visible { color:#a94438; }
+html[data-theme=dark] #timer-view .history-card .row-actions .delete-action:hover,html[data-theme=dark] #timer-view .history-card .row-actions .delete-action:focus-visible { color:#ffb6a8; }
+html[data-theme] .history-card #export { background:transparent; border-color:transparent; color:var(--ink-soft); }
+html[data-theme] .history-card #export:hover { background:var(--control-hover); color:var(--ink); }
+html[data-theme] #current-period { padding-left:0; }
+
+html[data-theme] .workspace-tools { gap:14px; }
+html[data-theme] .workspace-tools button { display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; padding:8px 4px; color:var(--ink-soft); border-radius:6px; }
+html[data-theme] .workspace-tools button:hover { background:var(--control-hover); color:var(--ink); }
+#calendar-open::before { content:'▦'; font-size:17px; line-height:1; }
+#theme-toggle::before { content:'◐'; font-size:17px; line-height:1; }
+@media(max-width:620px) { html[data-theme] .workspace-tools { gap:9px; } html[data-theme] .workspace-tools button { font-size:11px; gap:4px; } }
+@media(prefers-reduced-motion:no-preference) { .category-tabs button,.period-tabs button,.timer-modes button,.row-actions button,.workspace-tools button { transition:background .16s,color .16s,border-color .16s,box-shadow .16s; } }

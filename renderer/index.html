@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' file:; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; frame-src http://127.0.0.1:*; " />
+  <title>Worktimer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="controls.css" />
+  <link rel="stylesheet" href="review-reminders.css" />
+  <link rel="stylesheet" href="personal.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="backdrop"></div>
+  <div id="overlay"></div>
+
+  <nav class="workspace-nav" aria-label="Workspace">
+    <div class="workspace-tabs" role="tablist" aria-label="Worktimer views">
+      <button id="timer-tab" role="tab" aria-selected="true" aria-controls="timer-view" data-workspace="timer">Timer</button>
+      <button id="ledger-tab" role="tab" aria-selected="false" aria-controls="ledger-view" data-workspace="ledger">Study</button>
+    </div>
+    <span id="workspace-timer-status" role="status" aria-live="polite"></span>
+    <div class="workspace-tools"><button id="calendar-open">Calendar</button><button id="theme-toggle" aria-label="Switch to dark mode">Dark mode</button><button id="personal-open" aria-label="Workspace settings" title="Workspace settings">⚙</button></div>
+  </nav>
+  <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+    <div class="calendar-heading"><h2 id="calendar-title">Google Calendar</h2><button id="calendar-close" aria-label="Close calendar settings">✕</button></div>
+    <p class="calendar-copy">Connect your Google Calendar to Study. Choose the calendars to import; Worktimer can only read them.</p>
+    <p id="calendar-status" role="status" aria-live="polite"></p>
+    <div class="calendar-actions"><button id="calendar-connect">Connect Google Calendar</button><button id="calendar-cancel" hidden>Cancel sign-in</button></div>
+    <details id="calendar-setup"><summary>Developer setup</summary><p>Users of a released Worktimer build only need to connect their Google account. The app developer registers one Google Desktop OAuth client for the application.</p><ol><li>In Google Cloud, create a project and enable the Google Calendar API.</li><li>Configure Google Auth Platform branding and audience. For a personal app in testing, add your Google account as a test user.</li><li>Create an OAuth client with application type <strong>Desktop app</strong> and download its JSON.</li><li>For local development, import the JSON here. For distribution, supply <code>resources/google-oauth.json</code> in the app build.</li></ol><button id="calendar-configure">Import desktop OAuth JSON</button><p>Public distribution requires appropriate Google OAuth publication / verification. Tokens always belong to each user and stay encrypted on their computer.</p></details>
+    <div id="calendar-connected" hidden><fieldset><legend>Calendars to sync</legend><div id="calendar-choices"></div></fieldset><p class="calendar-copy">Sync covers the past 60 days and the next 120 days. Removed or cancelled Google events do not erase your existing ledger records.</p><label class="auto-sync-label"><input type="checkbox" id="calendar-auto"> Refresh every 15 minutes while Worktimer is open</label><div class="calendar-actions"><button id="calendar-sync">Sync now</button><button id="calendar-refresh">Refresh calendar list</button><button id="calendar-disconnect">Disconnect</button></div></div>
+    <p id="calendar-error" role="alert"></p>
+    <p class="calendar-copy">Disconnect revokes this app’s Google access and removes its saved tokens. Imported ledger events remain available offline.</p>
+  </dialog>
+  <main class="app" id="timer-view" role="tabpanel" aria-labelledby="timer-tab">
+    <section class="card timer-card">
+      <div class="category-tabs" role="group" aria-label="Work category">
+        <button data-category="university" aria-pressed="true">University <small id="university-today">0 / 90 min</small></button>
+        <button data-category="commercial" aria-pressed="false">Commercial <small id="commercial-today">0 / 60 min</small></button>
+      </div>
+      <p class="category-hint" id="category-hint">Active learning, problem-solving and assignments.</p>
+      <div class="goal-line" id="goal-line" aria-live="polite">0 of 90 minutes completed today</div>
+      <progress id="daily-goal" max="90" value="0" aria-label="Daily goal"></progress>
+      <p id="session-goal-line" class="category-hint" hidden></p>
+      <div class="timer-modes" role="group" aria-label="Timer mode"><button data-timer="stopwatch" aria-pressed="true">Stopwatch</button><button data-timer="block" aria-pressed="false">Timed block</button></div>
+      <div id="block-setup" hidden><label>Block length (minutes)<input id="block-minutes" type="number" min="1" max="240" step="1" value="30"></label><div class="presets"><button data-minutes="15">15m</button><button data-minutes="30">30m</button><button data-minutes="45">45m</button><button data-minutes="60">60m</button></div></div>
+      <div class="today-label" id="clock-label">Today · University</div>
+      <div class="clock" id="clock">00:00</div>
+      <button class="toggle" id="toggle" aria-label="Start timer">
+        <svg class="icon icon-play" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5z" fill="currentColor"/>
+        </svg>
+        <svg class="icon icon-pause" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/>
+          <rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/>
+        </svg>
+      </button>
+      <span id="timer-action">Start stopwatch</span>
+      <div id="block-actions" class="block-actions" hidden><button id="finish-block">Finish early</button><button id="discard-block">Discard block</button></div>
+      <p class="category-hint" id="block-message" hidden></p>
+      <div class="week-line">This week <span id="week-total">0m</span></div>
+    </section>
+
+    <section class="card heatmap-card">
+      <div class="heatmap-header">
+        <button class="nav-btn" id="prev-month" aria-label="Previous month">&#8249;</button>
+        <div class="month-title" id="month-title"></div>
+        <button class="nav-btn" id="next-month" aria-label="Next month">&#8250;</button>
+      </div>
+      <div class="weekday-row">
+        <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+      </div>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="legend">
+        <span>less</span>
+        <span class="legend-swatch" style="--heat: 0"></span>
+        <span class="legend-swatch" style="--heat: 0.33"></span>
+        <span class="legend-swatch" style="--heat: 0.66"></span>
+        <span class="legend-swatch" style="--heat: 1"></span>
+        <span>more</span>
+      </div>
+    </section>
+
+    <section class="card history-card">
+      <h1 id="history-title">Work history</h1>
+      <div class="period-tabs" role="group" aria-label="History period">
+        <button data-mode="day">Day</button><button data-mode="week" aria-pressed="true">Week</button><button data-mode="month">Month</button>
+      </div>
+      <div class="heatmap-header">
+        <button id="prev-period" class="nav-btn" aria-label="Previous period">‹</button>
+        <strong id="period-label"></strong>
+        <button id="next-period" class="nav-btn" aria-label="Next period">›</button>
+      </div>
+      <button id="current-period" class="link-btn">Back to today</button>
+      <div class="history-summaries" role="group" aria-label="History category">
+        <button data-history-category="university" aria-pressed="true"><span>University</span><strong id="period-total" class="history-total">0m</strong></button>
+        <button data-history-category="commercial" aria-pressed="false"><span>Commercial</span><strong id="commercial-period-total" class="history-total">0m</strong></button>
+      </div>
+      <p class="hint">Weeks run Monday–Sunday. Select a calendar day to see its sessions.</p>
+      <h2 id="history-detail-label">University sessions</h2>
+      <div id="daily-totals"></div>
+      <div class="history-actions"><button id="add-session">Add session</button><button id="export">Export CSV</button></div>
+      <div id="session-list"></div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <aside class="card tasks-card" id="notes-card" aria-labelledby="notes-title">
+      <section id="reward-card" hidden aria-label="Study streak"><div class="reward-top"><span class="streak-flame" aria-hidden="true">🔥</span><strong id="streak-title">Your study rhythm</strong></div><p id="streak-copy"></p><progress id="streak-progress" aria-label="Streak target" max="5" value="0"></progress><p id="streak-today"></p></section>
+      <section id="notes-content"><div class="notes-heading"><div><p class="notes-eyebrow">A little direction</p><h2 id="notes-title">Next up</h2></div><span id="notes-count"></span></div><form id="task-form"><label for="task-new" class="sr-only">Add a note</label><input id="task-new" maxlength="240" placeholder="What’s your next small step?" autocomplete="off" required><button type="submit" aria-label="Add note">＋</button></form><div id="task-list"></div><button id="tasks-completed-toggle" class="link-btn" hidden>Completed</button><div id="task-completed" hidden></div><div id="task-undo" hidden><span>Note removed.</span><button id="task-undo-action" class="link-btn">Undo</button></div><p id="task-status" role="status" aria-live="polite"></p></section>
+    </aside>
+    <dialog id="personal-dialog" aria-labelledby="personal-title"><form id="personal-form"><div class="calendar-heading"><h2 id="personal-title">Make room for your work</h2><button type="button" id="personal-close" aria-label="Close workspace settings">×</button></div><p class="personal-copy">Name your focuses and choose what a good day looks like. Leave a goal blank to simply track your time.</p><div class="focus-settings">
+      <fieldset><legend>Focus one</legend><label>Name<input name="university-name" maxlength="32" required></label><div class="goal-inputs"><label>Minutes / day<input name="university-minutes" type="number" min="1" max="1440" placeholder="No time goal"></label><label>Sessions / day<input name="university-sessions" type="number" min="1" max="100" placeholder="No session goal"></label></div><label class="personal-switch"><input name="university-study" type="checkbox"> Count timer time in Study</label></fieldset>
+      <fieldset><legend>Focus two</legend><label>Name<input name="commercial-name" maxlength="32" required></label><div class="goal-inputs"><label>Minutes / day<input name="commercial-minutes" type="number" min="1" max="1440" placeholder="No time goal"></label><label>Sessions / day<input name="commercial-sessions" type="number" min="1" max="100" placeholder="No session goal"></label></div><label class="personal-switch"><input name="commercial-study" type="checkbox"> Count timer time in Study</label></fieldset>
+      </div><p class="personal-help">A saved stopwatch, confirmed block or manually added timer session counts once on its finish date. To-do items and calendar imports don’t add timer sessions.</p><label class="personal-switch"><input name="notes-visible" type="checkbox"> Show the Next up checklist</label><section class="reward-settings"><label class="personal-switch"><input name="rewards-enabled" type="checkbox"> Optional study streak</label><p class="personal-help">A quiet daily incentive, switched off by default. Only completed, credited timer work counts. Today’s streak stays alive until the day ends.</p><div class="goal-inputs"><label>Minutes to qualify<input name="streak-minutes" type="number" min="1" max="1440" required></label><label>Target consecutive days<input name="streak-days" type="number" min="1" max="365" required></label></div><label>Count time from<select name="streak-focus"><option value="university">University</option><option value="commercial">Commercial</option><option value="all">Both focuses</option></select></label></section><p id="personal-error" role="alert"></p><div class="history-actions"><button id="personal-save" type="submit">Save preferences</button></div></form></dialog>
+    <dialog id="editor">
+      <form id="session-form">
+        <h2 id="editor-title">Edit session</h2>
+        <div id="time-fields">
+          <label>Start <input id="session-start" type="datetime-local" step="1" required></label>
+          <label>Finish <input id="session-end" type="datetime-local" step="1" required></label>
+          <p class="hint" id="session-break-hint" hidden>Breaks are excluded from this block. Changing its start or finish will count the new time range as continuous work.</p>
+          <label>Subject / note <input id="session-note" maxlength="200" placeholder="e.g. COMP109 revision"></label>
+          <label>Category <select id="session-category"><option value="university">University</option><option value="commercial">Commercial</option></select></label>
+        </div>
+        <div id="legacy-fields" hidden><p>Only the daily total was saved for this date. Original session times are unavailable.</p>
+          <label>Total minutes <input id="legacy-minutes" type="number" min="0" step="any"></label>
+        </div>
+        <p id="edit-error" role="alert"></p>
+        <div class="history-actions"><button type="button" id="cancel-edit">Cancel</button><button type="submit">Save changes</button></div>
+      </form>
+    </dialog>
+    <dialog id="delete-dialog"><h2>Delete this record?</h2><p>This removes its time from all totals.</p><div class="history-actions"><button id="cancel-delete">Cancel</button><button id="confirm-delete">Delete record</button></div></dialog>
+    <dialog id="block-dialog" aria-labelledby="block-title"><h2 id="block-title">Block complete</h2><p id="block-summary"></p><p class="hint">Count only time you actually worked. You can edit recorded times in history.</p><div class="history-actions"><button id="count-block">I worked — count time</button><button id="reject-block">Discard time</button></div></dialog>
+    <footer class="bg-controls">
+      <button class="link-btn" id="upload-bg">background</button>
+      <button class="link-btn" id="clear-bg" hidden>remove</button>
+      <button class="link-btn" id="notes-toggle">Next up</button>
+      <a class="creator-credit" href="https://github.com/erboyd-research" target="_blank" rel="noopener noreferrer">Made by Rafael Boyd ↗</a>
+    </footer>
+  </main>
+
+  <section id="ledger-view" role="tabpanel" aria-labelledby="ledger-tab" hidden>
+    <div class="ledger-loading" id="ledger-loading" role="status">
+      <strong>Opening Study Ledger…</strong>
+      <p id="ledger-error">Your existing attendance and catch-up records.</p>
+      <button id="ledger-retry" hidden>Try again</button>
+    </div>
+    <iframe id="ledger-frame" title="Study" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" hidden></iframe>
+  </section>
+
+  <dialog id="review-reminder" aria-labelledby="review-reminder-title" aria-describedby="review-reminder-copy"><div class="review-reminder-heading"><h2 id="review-reminder-title">A quick check-in</h2><button id="review-reminder-dismiss" aria-label="Dismiss review reminder">×</button></div><p id="review-reminder-copy"></p><button id="review-reminder-action">Review sessions</button></dialog>
+  <script src="../src/personal.js"></script>
+  <script src="../src/review-reminders.js"></script>
+  <script src="../src/timelogic.js"></script>
+  <script src="../src/sessions.js"></script>
+  <script src="../src/blocks.js"></script>
+  <script src="app.js"></script>
+  <script src="personal.js"></script>
+  <script src="workspace.js"></script>
+  <script src="calendar.js"></script>
+  <script src="review-reminders.js"></script>
+</body>
+</html>

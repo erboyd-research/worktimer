@@ -1,0 +1,39 @@
+/* Appearance changes deliberately never target #backdrop or #overlay. */
+:root { --workspace-height:62px; }
+.workspace-tools { display:flex; align-items:center; gap:7px; margin-left:auto; }
+.workspace-tools button { font:inherit; font-size:12px; border:1px solid var(--card-border); border-radius:9px; padding:8px 10px; color:var(--ink); background:rgba(255,255,255,.5); cursor:pointer; white-space:nowrap; }
+#workspace-timer-status { margin-left:auto; }
+#calendar-dialog { width:580px; max-height:calc(100vh - 32px); overflow-y:auto; }
+.calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.calendar-heading h2 { font-size:21px; }
+.calendar-copy, #calendar-setup { font-size:13px; line-height:1.6; margin:14px 0; color:var(--ink-soft); }
+#calendar-setup summary { cursor:pointer; font-weight:600; }
+#calendar-setup ol { padding-left:22px; }
+#calendar-setup li { margin:8px 0; }
+.calendar-actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+#calendar-status { font-size:13px; line-height:1.6; margin:14px 0; }
+#calendar-error { color:#a52a18; font-size:13px; line-height:1.6; }
+#calendar-choices label,.auto-sync-label { display:flex; align-items:center; gap:10px; font-size:13px; margin:12px 0; overflow-wrap:anywhere; }
+#calendar-choices input,.auto-sync-label input { display:inline-block; flex:0 0 auto; width:auto; margin:0; }
+#calendar-connected fieldset { padding:6px 14px; border:1px solid var(--card-border); border-radius:10px; }
+#calendar-connected legend { font-size:13px; padding:0 4px; }
+[hidden] { display:none !important; }
+html[data-theme=dark] { color-scheme:dark; --bg-base:#211d29; --ink:#f0eaf6; --ink-soft:#c5b9d3; --accent:#a993cd; --accent-deep:#b49ad7; --heat-lo:55,46,67; --heat-hi:138,109,175; --card-bg:rgba(29,24,37,.92); --card-border:rgba(190,168,219,.28); }
+html[data-theme=dark] .workspace-nav { background:rgba(29,24,37,.97); border-color:#4a3d59; }
+html[data-theme=dark] .workspace-tabs { background:#282131; border-color:#584768; }
+html[data-theme=dark] .workspace-tabs button[aria-selected=true],html[data-theme=dark] .category-tabs button[aria-pressed=true],html[data-theme=dark] .period-tabs button[aria-pressed=true] { background:#70528e !important; color:#fff !important; }
+html[data-theme=dark] .workspace-tools button,html[data-theme=dark] .history-card button:not(.nav-btn):not(.link-btn),html[data-theme=dark] .category-tabs button,html[data-theme=dark] .timer-modes button,html[data-theme=dark] .presets button,html[data-theme=dark] .block-actions button,html[data-theme=dark] dialog button { color:var(--ink); background:#332a3f; border-color:#685578; }
+html[data-theme=dark] .timer-modes button[aria-pressed=true],html[data-theme=dark] .history-card .history-summaries button[aria-pressed=true] { background:#51405f; }
+html[data-theme=dark] .hint,html[data-theme=dark] .session-row p,html[data-theme=dark] #status { color:var(--ink-soft); }
+html[data-theme=dark] dialog { background:#211c2a; border-color:#685578; }
+html[data-theme=dark] input,html[data-theme=dark] select { background:#302739; color:var(--ink); border-color:#685578; }
+html[data-theme=dark] .day-cell.heat { color:#f0eaf6; }
+html[data-theme=dark] .history-summaries,html[data-theme=dark] .history-card .history-summaries button + button { border-color:#685578; }
+html[data-theme=dark] #edit-error,html[data-theme=dark] #calendar-error { color:#ffb6a8; }
+html[data-theme=dark] #ledger-view,html[data-theme=dark] #ledger-frame { background:#171f1b; }
+@media(max-width:620px) { :root { --workspace-height:98px; } .workspace-nav { min-height:98px; flex-wrap:wrap; gap:5px; padding:7px 10px; } .workspace-tools { gap:5px; } .workspace-tools button { padding:8px; } #workspace-timer-status { flex-basis:100%; order:3; margin:0; text-align:left; max-width:none; min-height:16px; } .workspace-tabs button { padding:8px 10px; } }
+body { padding-top:var(--workspace-height); }
+#timer-view { min-height:calc(100vh - var(--workspace-height)); }
+#ledger-view { inset:var(--workspace-height) 0 0; }
+/* Let Study share the timer's existing backdrop through the transparent iframe. */
+#ledger-view,#ledger-frame,html[data-theme=dark] #ledger-view,html[data-theme=dark] #ledger-frame { background:transparent; }

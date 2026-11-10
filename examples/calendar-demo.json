@@ -1,0 +1,4 @@
+[
+  {"id":"demo-reading","summary":"Example: reading seminar","start":"2026-11-05T09:00:00Z","end":"2026-11-05T10:00:00Z","category":"study"},
+  {"id":"demo-practice","summary":"Example: programming practice","start":"2026-11-05T11:00:00Z","end":"2026-11-05T12:00:00Z","category":"study"}
+]

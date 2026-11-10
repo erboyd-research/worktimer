@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study · Worktimer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <nav class="workspace-nav" aria-label="Local workspace"><a href="/hub">Home</a><a href="/" aria-current="page">Study</a><a href="http://127.0.0.1:3000/liverpool.html">Liverpool converter</a></nav>
+    <header class="hero">
+      <div class="hero-title"><h1>Study</h1><span class="intro">Your time. Your progress.</span></div>
+      <div class="hero-actions"><button id="open-import">Import calendar</button><a class="export" href="/api/export" download="study-ledger-data.json">Export data ↗</a></div>
+    </header>
+    <section class="stats" aria-label="Last 30 days at a glance">
+      <div class="stat"><span class="stat-label">Study time <small>· last 30 days</small></span><strong id="study-total">—</strong><span class="stat-note">Timer + attended study sessions</span><span id="study-time-breakdown" class="stat-note"></span><span id="timer-sync-state" class="stat-note" role="status"></span></div>
+      <div class="stat"><span class="stat-label">To review</span><strong id="pending-total">—</strong><span class="stat-note">Past events awaiting your check-in</span></div>
+      <div class="stat"><span class="stat-label">Catch-up</span><strong id="catchup-total">—</strong><span class="stat-note">Missed events still to cover</span></div>
+    </section>
+    <div class="layout">
+      <section class="panel review-panel" aria-labelledby="review-title">
+        <div class="panel-heading"><div><p class="eyebrow">Daily review</p><h2 id="review-title">Review your day</h2></div><button class="quiet" id="review-today">Today</button></div>
+        <div class="review-toolbar"><div class="date-nav"><button id="previous-day" aria-label="Previous day">‹</button><input id="review-date" type="date" aria-label="Review date"><button id="next-day" aria-label="Next day">›</button></div><div class="review-meta"><span id="day-progress"></span><span id="day-count"></span></div></div>
+        <div id="events" class="events"></div>
+        <p class="hint">Review what happened. Only attended events in <b>Study</b> count toward your study time.</p>
+      </section>
+      <aside class="panel catchup-panel" aria-labelledby="catchup-title">
+        <div class="panel-heading"><div><p class="eyebrow">Keep moving</p><h2 id="catchup-title" tabindex="-1">Catch-up</h2></div></div>
+        <p class="catchup-intro">Finish one item. Make room for the next.</p>
+        <div id="catchup-list" class="catchup-list"></div><details id="catchup-history"><summary id="catchup-history-label">Completed</summary><p class="history-caption">Saved for reference. Reopen anything you need to revisit.</p><div id="catchup-history-list"></div><div id="catchup-history-pages"></div></details>
+      </aside>
+    </div>
+    <footer>Saved on this computer <span aria-hidden="true">·</span> <a class="creator-credit" href="https://github.com/erboyd-research" target="_blank" rel="noopener noreferrer">Made by Rafael Boyd ↗</a></footer>
+  </div>
+<dialog id="import-dialog" aria-labelledby="import-title"><div class="dialog-heading"><h2 id="import-title">Import calendar</h2><button data-close="import-dialog" aria-label="Close calendar import">✕</button></div><p class="import-copy">Choose a Google Calendar <code>.ics</code> export or a calendar-events <code>.json</code> file. Your existing attendance and catch-up choices are kept.</p><p class="embedded-copy">For Google sign-in and sync, use <b>Calendar</b> in Worktimer’s top bar.</p>
+    <form id="import-form" class="import-form"><label for="calendar-file">Calendar file</label><input id="calendar-file" type="file" accept=".ics,.json,text/calendar,application/json" required><button type="submit" class="primary">Import calendar</button></form><p id="import-result" role="status" aria-live="polite"></p><p class="import-help">Export one calendar from Google Calendar’s Settings and sharing. If you downloaded a ZIP, extract its <code>.ics</code> file first. Files are processed in memory.</p>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

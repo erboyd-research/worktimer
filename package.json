@@ -1,0 +1,23 @@
+{
+  "name": "worktimer",
+  "version": "1.0.0",
+  "description": "A calm desktop workspace for focused work, personal goals and calendar review",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "smoke": "node test/history-smoke.js",
+    "smoke:goals": "node test/goals-smoke.js",
+    "smoke:workspace": "node test/workspace-smoke.js",
+    "smoke:calendar-theme": "node test/calendar-theme-smoke.js",
+    "smoke:study": "node test/study-layout-smoke.js",
+    "smoke:study-sync": "node test/study-sync-smoke.js",
+    "smoke:reminders": "node test/review-reminders-smoke.js",
+    "smoke:personal": "node test/personal-smoke.js",
+    "test:study": "python -m unittest discover -s study -p test_*.py"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "playwright-core": "^1.61.1"
+  }
+}

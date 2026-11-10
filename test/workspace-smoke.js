@@ -1,0 +1,64 @@
+'use strict';
+const { _electron } = require(process.env.WORKTIMER_PLAYWRIGHT || 'playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path'), os = require('os');
+const { spawn } = require('child_process');
+const executablePath = process.env.WORKTIMER_ELECTRON || require('electron');
+const directory = path.resolve(__dirname, '..');
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worktimer-workspace-'));
+const env = {...process.env, WORKTIMER_DATA_DIR:dataDir};
+const launch = overrides => _electron.launch({executablePath,args:[directory],env:{...env,...overrides}});
+
+(async () => {
+  let app = await launch();
+  const errors=[];
+  try {
+    const page=await app.firstWindow();
+    page.on('pageerror',e=>errors.push(String(e)));
+    await page.waitForFunction(()=>document.querySelector('#timer-action').textContent==='Start stopwatch');
+    await page.locator('#toggle').click();
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Saved'));
+    await page.locator('#ledger-tab').click();
+    await page.waitForSelector('#ledger-frame:not([hidden])');
+    const frame=page.frameLocator('#ledger-frame');
+    await frame.getByRole('heading',{name:'Study',exact:true}).waitFor();
+    assert.equal(await page.locator('#timer-view').isVisible(),false);
+    assert.match(await page.locator('#workspace-timer-status').textContent(),/Timer running/);
+    const childFrame=page.frames().find(f=>f.url().startsWith('http://127.0.0.1:8765/'));
+    assert.ok(childFrame,'existing localhost ledger loaded');
+    assert.equal(await childFrame.evaluate(()=>typeof window.api),'undefined','ledger has no timer preload access');
+    await frame.getByLabel('Review date',{exact:true}).fill('2026-10-30');
+    await page.locator('#timer-tab').click();
+    assert.equal(await page.locator('#timer-action').textContent(),'Stop and save');
+    await page.waitForTimeout(1200);
+    await page.locator('#ledger-tab').click();
+    assert.equal(await frame.getByLabel('Review date',{exact:true}).inputValue(),'2026-10-30','ledger form state survives switches');
+    await page.locator('#timer-tab').click();
+    const reopened=spawn(executablePath,[directory,'--view=ledger'],{env,windowsHide:true,stdio:'ignore'});
+    await new Promise((resolve,reject)=>{reopened.once('error',reject);reopened.once('exit',code=>code===0?resolve():reject(new Error('Second instance exit '+code)));});
+    await page.waitForFunction(()=>document.querySelector('#ledger-tab').getAttribute('aria-selected')==='true');
+    assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length),1,'launcher reuses existing window');
+    assert.equal(await page.locator('#timer-action').textContent(),'Stop and save','focus request does not stop timer');
+    await page.locator('#timer-tab').click(); await page.locator('#toggle').click();
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Saved'));
+    const saved=JSON.parse(fs.readFileSync(path.join(dataDir,'worktimer-data.json')));
+    assert.equal(saved.sessions.length,1); assert.equal(saved.sessions[0].running,false);
+    assert.ok(saved.sessions[0].end>saved.sessions[0].start);
+    await page.locator('#ledger-tab').click();
+    await page.waitForFunction(()=>document.querySelector('#ledger-tab').getAttribute('aria-selected')==='true' && !document.querySelector('#ledger-frame').hidden);
+    if(process.env.WORKTIMER_PREVIEW) await page.screenshot({path:process.env.WORKTIMER_PREVIEW});
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(390,700));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.deepEqual(errors,[]);
+    await app.close(); app=null;
+    // Verify an unavailable ledger produces a retry state without touching timer data.
+    app=await launch({WORKTIMER_LEDGER_URL:'http://127.0.0.1:1/',WORKTIMER_LEDGER_AUTOSTART:'0'});
+    const retryPage=await app.firstWindow();
+    await retryPage.locator('#ledger-tab').click();
+    await retryPage.waitForSelector('#ledger-retry:not([hidden])');
+    assert.match(await retryPage.locator('#ledger-error').textContent(),/unavailable/);
+    await retryPage.locator('#timer-tab').click();
+    assert.equal(await retryPage.locator('#timer-view').isVisible(),true);
+    console.log('PASS: live ledger iframe, timer continuity, retained form state, isolated preload, single-instance launch-to-view, narrow layout, retry and return-to-timer. Ledger data read only; timer data isolated.');
+  } finally { if(app) await app.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1;});
