@@ -20,7 +20,7 @@ Worktimer combines a persistent timer, personal daily goals, a small next-step c
 
 ## Run locally
 
-This is a development-source release, not a packaged installer. The desktop installation is tested on Windows.
+The source checkout runs on Windows. A self-contained Windows ZIP can also be built with the command below.
 
 Prerequisites: Node.js 20+, npm and Python 3.10+. On Windows, `py -3` should work; elsewhere, `python3` should work. Set `WORKTIMER_PYTHON` to an interpreter path if needed.
 
@@ -38,6 +38,26 @@ python study/app.py import examples/calendar-demo.json
 ```
 
 Use `py -3` or `python3` instead of `python` if appropriate for your system.
+
+## Build the Windows install ZIP
+
+After installing the development dependencies, run this on Windows with Python 3.10 or later:
+
+```sh
+python tools/package-windows.py
+```
+
+If Python uses a virtual environment, point the builder at a full Windows Python installation:
+
+```sh
+python tools/package-windows.py --python-runtime "C:/Path/To/Python"
+```
+
+The builder creates `dist/Worktimer-Windows.zip`. Use a new output directory for a later build, or archive the old build first. To install, extract the ZIP and double-click `Install.cmd`. The installer creates desktop and Start menu shortcuts under the current user without administrator access.
+
+The ZIP includes Electron and Python. Recipients do not need developer tools or Google Calendar. Application records start empty. Packaged Study files and its database live under Electron's user-data directory. Google credentials and personal databases are excluded from the build.
+
+This build is unsigned. Windows can show an unknown-publisher warning. The installer and app were tested on the development Windows computer with isolated records, including restart persistence and Study sync. A separate clean-machine test remains due.
 
 ## Make it yours
 
@@ -108,6 +128,6 @@ The single-instance lock prevents competing timer windows. Switching views prese
 
 ## Before distribution
 
-Complete Google app branding and appropriate OAuth verification; review the runtime/dependencies and produce a tested packaged installer; validate a clean Windows setup; and inspect any release for personal data. Other desktop platforms and broader timezone support need dedicated testing. No installer or public OAuth registration is included here.
+Complete Google app branding and appropriate OAuth verification; review the runtime/dependencies and maintain the Windows ZIP builder; validate a clean Windows setup; and inspect any release for personal data. Other desktop platforms and broader timezone support need dedicated testing. The Windows build script is included. Public OAuth registration is separate.
 
 Created by [Rafael Boyd](https://github.com/erboyd-research). Development was AI-assisted; this project documents its decisions and validation rather than claiming independent authorship of every line. Contributions and focused feedback are welcome.
